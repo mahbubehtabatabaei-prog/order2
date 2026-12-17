@@ -9,7 +9,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-
+using ProductOrder.Application.Rules;
 public class OrderService : IOrderService
 {
     private readonly AppDbContext _db;

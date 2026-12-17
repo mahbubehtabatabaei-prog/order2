@@ -1,27 +1,37 @@
-﻿using ProductOrder.Infrastructure.Configurations;
+﻿
+using ProductOrder.Infrastructure.Configurations;
 using Microsoft.EntityFrameworkCore;
 using ProductOrder.Domain.Entities;
 
 namespace ProductOrder.Infrastructure.Persistence;
 
-public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
+    : DbContext(options)
 {
     public DbSet<Product> Products => Set<Product>();
-
     public DbSet<Order> Orders => Set<Order>();
-
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
-
-    public DbSet<IdempotencyRecord> IdempotencyRecords
-        => Set<IdempotencyRecord>();
-
+    public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
     public DbSet<PaymentAttempt> PaymentAttempts => Set<PaymentAttempt>();
 
-    protected override void OnModelCreating(
-      ModelBuilder modelBuilder)
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
         modelBuilder.ApplyConfiguration(new ProductConfiguration());
+
+        // Decimal precision
+        modelBuilder.Entity<Order>()
+            .Property(x => x.TotalAmount)
+            .HasPrecision(18, 2);
+
+        modelBuilder.Entity<OrderItem>()
+            .Property(x => x.UnitPrice)
+            .HasPrecision(18, 2);
+
+        modelBuilder.Entity<PaymentAttempt>()
+            .Property(x => x.Amount)
+            .HasPrecision(18, 2);
 
         modelBuilder.Entity<IdempotencyRecord>()
             .HasIndex(x => x.Key)
@@ -43,9 +53,6 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             .WithOne(x => x.Order)
             .HasForeignKey(x => x.OrderId);
 
-
-
-
         modelBuilder.Entity<PaymentAttempt>(entity =>
         {
             entity.HasKey(x => x.Id);
@@ -59,6 +66,5 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 
             entity.HasIndex(x => x.OrderId);
         });
-
     }
 }

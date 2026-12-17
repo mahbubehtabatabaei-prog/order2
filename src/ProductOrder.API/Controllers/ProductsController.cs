@@ -10,7 +10,7 @@ namespace ProductOrder.API.Controllers;
 public sealed class ProductsController(ProductService products, ILogger<ProductsController> logger) : ControllerBase
 {
     [HttpPost]
-    public async Task<ActionResult<ProductDto>> Create([FromBody] CreateProductRequest request, CancellationToken cancellationToken)
+    public async Task<ActionResult<ApiResponse<ProductDto>>> Create([FromBody] CreateProductRequest request, CancellationToken cancellationToken)
     {
 
         var product = await products.CreateAsync(request, cancellationToken);

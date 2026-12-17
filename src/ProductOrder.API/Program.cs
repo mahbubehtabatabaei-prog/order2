@@ -7,6 +7,9 @@ using ProductOrder.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
@@ -51,6 +54,12 @@ app.UseStatusCodePages(async context =>
     await Results.Problem(statusCode: response.StatusCode)
         .ExecuteAsync(context.HttpContext);
 });
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 app.MapControllers();
 app.Run();
 
